@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Hand Magic - Real-time hand tracking with mesmerizing visual effects powered by MediaPipe">
+  <title>Hand Magic ✨ | Interactive Hand Tracking Animations</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Loading Overlay -->
+  <div id="loading-overlay">
+    <div class="loader-content">
+      <div class="magic-loader">
+        <div class="loader-ring"></div>
+        <div class="loader-ring"></div>
+        <div class="loader-ring"></div>
+      </div>
+      <h2 class="loader-title">Hand Magic</h2>
+      <p class="loader-subtitle" id="loading-status">Initializing hand tracking engine...</p>
+    </div>
+  </div>
+
+  <!-- Main Application -->
+  <div id="app">
+    <!-- Header -->
+    <header id="app-header">
+      <div class="header-left">
+        <div class="logo-icon">✨</div>
+        <h1 class="logo-text">Hand Magic</h1>
+      </div>
+      <div class="header-center">
+        <span class="fps-badge" id="fps-counter">-- FPS</span>
+        <span class="hands-badge" id="hands-detected">No Hands</span>
+      </div>
+      <div class="header-right">
+        <button id="btn-toggle-camera" class="icon-btn" title="Toggle Camera View">
+          <span>📷</span>
+        </button>
+        <button id="btn-fullscreen" class="icon-btn" title="Toggle Fullscreen">
+          <span>⛶</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Canvas Container -->
+    <div id="canvas-container">
+      <video id="input-video" playsinline></video>
+      <canvas id="camera-canvas"></canvas>
+      <canvas id="fx-canvas"></canvas>
+
+      <!-- Gesture hint -->
+      <div id="gesture-hint" class="glass-panel">
+        <p>👋 Show your hand to the camera to begin</p>
+      </div>
+    </div>
+
+    <!-- Control Panel -->
+    <div id="control-panel" class="glass-panel">
+      <div class="panel-header">
+        <h3>Effects</h3>
+        <button id="btn-collapse-panel" class="icon-btn-sm" title="Collapse">▾</button>
+      </div>
+      <div class="panel-body" id="panel-body">
+        <!-- Effect Mode Selector -->
+        <div class="effect-grid" id="effect-grid">
+          <button class="effect-btn active" data-mode="particles" id="btn-particles">
+            <span class="effect-icon">✦</span>
+            <span class="effect-label">Stardust</span>
+          </button>
+          <button class="effect-btn" data-mode="fire" id="btn-fire">
+            <span class="effect-icon">🔥</span>
+            <span class="effect-label">Inferno</span>
+          </button>
+          <button class="effect-btn" data-mode="aurora" id="btn-aurora">
+            <span class="effect-icon">🌊</span>
+            <span class="effect-label">Aurora</span>
+          </button>
+          <button class="effect-btn" data-mode="lightning" id="btn-lightning">
+            <span class="effect-icon">⚡</span>
+            <span class="effect-label">Lightning</span>
+          </button>
+          <button class="effect-btn" data-mode="constellation" id="btn-constellation">
+            <span class="effect-icon">🌌</span>
+            <span class="effect-label">Cosmos</span>
+          </button>
+          <button class="effect-btn" data-mode="neon" id="btn-neon">
+            <span class="effect-icon">💎</span>
+            <span class="effect-label">Neon</span>
+          </button>
+        </div>
+
+        <!-- Sliders -->
+        <div class="slider-group">
+          <label for="slider-intensity">Intensity</label>
+          <input type="range" id="slider-intensity" min="1" max="10" value="5" step="1">
+        </div>
+        <div class="slider-group">
+          <label for="slider-trail">Trail Length</label>
+          <input type="range" id="slider-trail" min="1" max="10" value="6" step="1">
+        </div>
+        <div class="slider-group">
+          <label for="slider-size">Particle Size</label>
+          <input type="range" id="slider-size" min="1" max="10" value="5" step="1">
+        </div>
+
+        <!-- Color Palette -->
+        <div class="color-section">
+          <label>Color Palette</label>
+          <div class="color-palette" id="color-palette">
+            <button class="color-swatch active" data-palette="cosmic" style="background: linear-gradient(135deg, #a855f7, #3b82f6);" title="Cosmic"></button>
+            <button class="color-swatch" data-palette="fire" style="background: linear-gradient(135deg, #f97316, #ef4444);" title="Fire"></button>
+            <button class="color-swatch" data-palette="ocean" style="background: linear-gradient(135deg, #06b6d4, #8b5cf6);" title="Ocean"></button>
+            <button class="color-swatch" data-palette="nature" style="background: linear-gradient(135deg, #22c55e, #eab308);" title="Nature"></button>
+            <button class="color-swatch" data-palette="neon" style="background: linear-gradient(135deg, #ec4899, #14b8a6);" title="Neon"></button>
+            <button class="color-swatch" data-palette="ice" style="background: linear-gradient(135deg, #67e8f9, #e0e7ff);" title="Ice"></button>
+          </div>
+        </div>
+
+        <!-- Clear Button -->
+        <button id="btn-clear" class="action-btn">
+          <span>🗑</span> Clear Canvas
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="particles.js"></script>
+  <script src="effects.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
